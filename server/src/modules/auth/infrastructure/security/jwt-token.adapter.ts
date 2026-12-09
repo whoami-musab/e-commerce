@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { createHash } from 'node:crypto';
 
 import type { ITokenGenerator } from '../../application/ports/token-generator.port.js';
+import { GeneratedTokens } from '../../application/ports/generated-token.js';
 
 @Injectable()
 export class JwtTokenAdapter implements ITokenGenerator {
@@ -17,7 +18,7 @@ export class JwtTokenAdapter implements ITokenGenerator {
         userId: string,
         username: string | null,
         role: string,
-    ) {
+    ): Promise<GeneratedTokens> {
         if (!userId || !role) {
             throw new UnauthorizedException('Invalid credentials');
         }
