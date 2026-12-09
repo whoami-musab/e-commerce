@@ -1,66 +1,89 @@
-import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { ArgonHasher } from './argon-hasher.adapter.js';
-import { ITokenGenerator } from '../../application/ports/token-generator.port.js';
+import { createHash } from 'node:crypto';
 
+import type { ITokenGenerator } from '../../application/ports/token-generator.port.js';
 
-export class TokenRepository implements ITokenGenerator {
+@Injectable()
+export class JwtTokenAdapter implements ITokenGenerator {
     constructor(
         private readonly jwtService: JwtService,
         private readonly configService: ConfigService,
-        private readonly argonHasher: ArgonHasher
-    ){}
+    ) { }
 
-    async generate(userId: string, username: string, role: string): Promise<object> {
-        // Check empty fields
-        if(!userId || !username || !role){
-            throw new UnauthorizedException('Credentials required!')
+    async generate(
+        userId: string,
+        username: string | null,
+        role: string,
+    ) {
+        if (!userId || !role) {
+            throw new UnauthorizedException('Invalid credentials');
         }
 
-        // Assign access token
         const accessToken = await this.jwtService.signAsync(
-            {userId, username, role},
+            { userId, username, role },
             {
                 secret: this.configService.getOrThrow<string>('ACCESS_SECRET'),
                 expiresIn: '15m',
-            }
-        )
-        
-        // Hash token
-        
-        // Assign refresh token
+                algorithm: 'HS256',
+            },
+        );
+
         const refreshToken = await this.jwtService.signAsync(
-            {userId, username, role},
+            { userId },
             {
                 secret: this.configService.getOrThrow<string>('REFRESH_SECRET'),
                 expiresIn: '7d',
-            }
-        )
-        // Hash token
+                algorithm: 'HS256',
+            },
+        );
 
+        const refreshTokenHash = createHash('sha256')
+            .update(refreshToken)
+            .digest('hex');
 
         return {
-            userId,
             accessToken,
-            refreshToken
+            refreshToken,
+            refreshTokenHash,
+        };
+    }
+
+    async verifyAccessToken(token: string) {
+        if (!token) {
+            throw new UnauthorizedException('Invalid token');
+        }
+
+        try {
+            return await this.jwtService.verifyAsync(token, {
+                secret: this.configService.getOrThrow<string>('ACCESS_SECRET'),
+                algorithms: ['HS256'],
+            });
+        } catch {
+            throw new UnauthorizedException('Invalid or expired token');
         }
     }
 
-    async verify(token: string): Promise<object> {
-        if(!token){
-            throw new UnauthorizedException('Credentials required!')
+    async verifyRefreshToken(token: string) {
+        if (!token) {
+            throw new UnauthorizedException('Invalid token');
         }
 
-        const result = await this.jwtService.verifyAsync(token, {secret: this.configService.getOrThrow<string>('ACCESS_SECRET')})
-
-        if(!result){
-            throw new UnauthorizedException('Invalid or expired token!')
+        try {
+            return await this.jwtService.verifyAsync(token, {
+                secret: this.configService.getOrThrow<string>('REFRESH_SECRET'),
+                algorithms: ['HS256'],
+            });
+        } catch {
+            throw new UnauthorizedException('Invalid or expired token');
         }
+    }
 
-        return {
-            success: true,
-            token
-        }
+    hashToken(token: string): string {
+        return createHash('sha256')
+            .update(token)
+            .digest('hex');
     }
 }

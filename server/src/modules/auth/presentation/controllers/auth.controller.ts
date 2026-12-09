@@ -1,9 +1,10 @@
 import { Body, Controller, Post } from "@nestjs/common";
-import { CreateUserDto } from "../dto/create-user.dto.js";
 import { LoginUseCase } from "../../application/use-cases/login/login.use-case.js";
 import { RegisterUseCase } from "../../application/use-cases/register/register.use-case.js";
 import { LoginDto } from "../dto/login.dto.js";
 import { LoginCommand } from "../../application/use-cases/login/login.command.js";
+import { RegisterCommand } from "../../application/use-cases/register/register.command.js";
+import { CreateUserDto } from "../dto/create-user.dto.js";
 
 @Controller('auth')
 export class AuthController {
@@ -23,6 +24,13 @@ export class AuthController {
 
     @Post('register')
     register(@Body() dto: CreateUserDto){
-        return this.registerUseCase.execute(dto)
+        const command = new RegisterCommand(
+            dto.username,
+            dto.firstName,
+            dto.lastName,
+            dto.email,
+            dto.password
+        )
+        return this.registerUseCase.execute(command)
     }
 }

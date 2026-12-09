@@ -8,14 +8,16 @@ export class ArgonHasher implements IPasswordHasher {
             // Check empty fields
             throw new BadRequestException('Password Required!.');
         }
-        return argon2.hash(password)
+        return argon2.hash(password, {
+            type: argon2.argon2id
+        })
     }
-    async compare(password: string, hash: string): Promise<boolean> {
+    async compare(hash: string, password: string): Promise<boolean> {
         if (!password || !hash) {
             // Check empty fields
             throw new BadRequestException('Password Required!.');
         }
-        const isVerified = await argon2.verify(password, hash)
+        const isVerified = await argon2.verify(hash, password)
         if(!isVerified){
             throw new BadRequestException('Invalid Hash or Password!.');
         }

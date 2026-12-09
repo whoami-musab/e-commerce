@@ -1,6 +1,8 @@
 
 export interface ITokenGenerator{
-    generate(userId: string, username: string, role: string): Promise<object>;
+    generate(userId: string, username: string | null, role: string): Promise<object>;
 
-    verify(token: string, tokenHash: string): Promise<object>;
+    verifyAccessToken(token: string, tokenHash: string): Promise<object>;
+
+    verifyRefreshToken(token: string, tokenHash: string): Promise<object>;
 }

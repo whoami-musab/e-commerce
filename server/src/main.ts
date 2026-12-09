@@ -6,7 +6,6 @@ import helmet from 'helmet';
 import 'dotenv/config';
 import type { CorsOptions } from 'cors';
 import cookieParser from 'cookie-parser'
-import { Request, Response } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);

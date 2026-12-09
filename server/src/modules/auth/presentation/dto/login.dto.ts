@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsString, Min } from "class-validator";
+import { IsNotEmpty, IsString, MinLength } from "class-validator";
 
 export class LoginDto{
 
@@ -8,6 +8,6 @@ export class LoginDto{
 
     @IsNotEmpty()
     @IsString()
-    @Min(8)
+    @MinLength(8)
     password: string
 }

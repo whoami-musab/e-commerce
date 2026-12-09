@@ -32,5 +32,7 @@ export class RegisterUseCase {
             passwordHash,
         })
         await this.userRepo.create(newUser)
+
+        return {success: true, message: "registration successfull!"}
     }
 }

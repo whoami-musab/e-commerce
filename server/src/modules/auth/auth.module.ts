@@ -5,11 +5,14 @@ import { RegisterUseCase } from "./application/use-cases/register/register.use-c
 import { LoginUseCase } from "./application/use-cases/login/login.use-case.js";
 import { AUTH_TOKENS } from "./infrastructure/auth.tokens.js";
 import { ArgonHasher } from "./infrastructure/security/argon-hasher.adapter.js";
-import { TokenRepository } from "./infrastructure/security/jwt-token.adapter.js";
+import { AuthController } from "./presentation/controllers/auth.controller.js";
+import { JwtTokenAdapter } from "./infrastructure/security/jwt-token.adapter.js";
+import { JwtService } from "@nestjs/jwt";
 
 @Module({
     providers: [
         PrismaService,
+        JwtService,
         {
             provide: AUTH_TOKENS.USER_REPOSITORY,
             useClass: PrismaUserRepo,
@@ -20,16 +23,13 @@ import { TokenRepository } from "./infrastructure/security/jwt-token.adapter.js"
         },
         {
             provide: AUTH_TOKENS.TOKEN_REPOSITORY,
-            useClass: ArgonHasher,
-        },
-        {
-            provide: AUTH_TOKENS.TOKEN_REPOSITORY,
-            useClass: TokenRepository,
+            useClass: JwtTokenAdapter,
         },
         RegisterUseCase,
         LoginUseCase
     ],
     exports: [RegisterUseCase, LoginUseCase],
+    controllers: [AuthController]
 })
 export class AuthModule {
 

@@ -3,6 +3,7 @@ import type { IUserRepository } from "../../../domain/repositories/user.reposito
 import type { IPasswordHasher } from "../../ports/password-hasher.port.js";
 import { AUTH_TOKENS } from "../../../infrastructure/auth.tokens.js";
 import { LoginCommand } from "./login.command.js";
+import type { ITokenGenerator } from "../../ports/token-generator.port.js";
 
 @Injectable()
 export class LoginUseCase {
@@ -12,6 +13,9 @@ export class LoginUseCase {
 
         @Inject(AUTH_TOKENS.PASSWORD_HASHER)
         private readonly passwordHasher: IPasswordHasher,
+
+        @Inject(AUTH_TOKENS.TOKEN_REPOSITORY)
+        private readonly tokenRepo: ITokenGenerator
     ) { }
 
     async execute(data: LoginCommand){
@@ -24,7 +28,7 @@ export class LoginUseCase {
         }
 
         // Hash password
-        const passwordHash = await this.passwordHasher.compare(data.password, user.getPasswordHash())
+        const passwordHash = await this.passwordHasher.compare(user.getPasswordHash(), data.password)
         
         // Hash did'nt match
         if(!passwordHash){
@@ -32,6 +36,11 @@ export class LoginUseCase {
         }
 
         // Create session, refreshToken
-        
+        const token = await this.tokenRepo.generate(user.id, null, user.getRole())
+
+        return {
+            success: true,
+            token
+        }
     }
 }
