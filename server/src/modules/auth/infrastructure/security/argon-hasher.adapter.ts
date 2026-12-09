@@ -1,5 +1,5 @@
 import * as argon2 from 'argon2'
-import { IPasswordHasher } from '../../modules/auth/application/ports/password-hasher.port.js';
+import { IPasswordHasher } from '../../application/ports/password-hasher.port.js';
 import { BadRequestException } from '@nestjs/common';
 
 export class ArgonHasher implements IPasswordHasher {

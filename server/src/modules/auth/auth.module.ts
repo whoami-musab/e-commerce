@@ -4,7 +4,8 @@ import { PrismaUserRepo } from "./infrastructure/persistence/repositories/prisma
 import { RegisterUseCase } from "./application/use-cases/register/register.use-case.js";
 import { LoginUseCase } from "./application/use-cases/login/login.use-case.js";
 import { AUTH_TOKENS } from "./infrastructure/auth.tokens.js";
-import { ArgonHasher } from "../../infrastructure/security/argon-hasher.adapter.js";
+import { ArgonHasher } from "./infrastructure/security/argon-hasher.adapter.js";
+import { TokenRepository } from "./infrastructure/security/jwt-token.adapter.js";
 
 @Module({
     providers: [
@@ -20,6 +21,10 @@ import { ArgonHasher } from "../../infrastructure/security/argon-hasher.adapter.
         {
             provide: AUTH_TOKENS.TOKEN_REPOSITORY,
             useClass: ArgonHasher,
+        },
+        {
+            provide: AUTH_TOKENS.TOKEN_REPOSITORY,
+            useClass: TokenRepository,
         },
         RegisterUseCase,
         LoginUseCase

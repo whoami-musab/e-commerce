@@ -30,5 +30,8 @@ export class LoginUseCase {
         if(!passwordHash){
             throw new BadRequestException('Invalid Credentials!')
         }
+
+        // Create session, refreshToken
+        
     }
 }
