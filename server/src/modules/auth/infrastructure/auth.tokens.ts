@@ -1,0 +1,5 @@
+export const AUTH_TOKENS = {
+    USER_REPOSITORY: Symbol("USER_REPOSITORY"),
+    PASSWORD_HASHER: Symbol("PASSWORD_HASHER"),
+    TOKEN_REPOSITORY: Symbol("TOKEN_REPOSITORY"),
+} as const;

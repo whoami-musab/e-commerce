@@ -3,6 +3,8 @@ import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { PrismaModule } from './infrastructure/databases/postgres/prisma/prisma.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -26,6 +28,8 @@ import { APP_GUARD } from '@nestjs/core';
       },
     ]),
     JwtModule,
+    PrismaModule,
+    AuthModule
   ],
   providers: [
     {

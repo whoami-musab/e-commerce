@@ -19,7 +19,7 @@
     "strict": true,
     "strictPropertyInitialization": false,
     "types": ["vitest/globals", "node"],
-    "include": ["src/**/*", "generated/**/*"],
+    "include": ["src/**/*"],
     "exclude": ["node_modules", "dist"]
   }
 }
